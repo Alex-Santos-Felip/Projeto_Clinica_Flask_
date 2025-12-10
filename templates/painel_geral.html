@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel - Clínica Vida+</title>
+
+<!-- CSS -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/painel_geral.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Ícones -->
+<script src="https://kit.fontawesome.com/7dc3015b72.js" crossorigin="anonymous"></script>
+
+<!-- Gráficos -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">🏥 <span>Clínica Vida+</span></div>
+    <nav>
+      <a href="{{ url_for('painel') }}" class="active"><i class="fas fa-tachometer-alt"></i> Painel</a>
+      <a href="{{ url_for('pacientes') }}"><i class="fas fa-user-injured"></i> Pacientes</a>
+      <a href="{{ url_for('exames') }}"><i class="fas fa-stethoscope"></i> Exames</a>
+      <a href="{{ url_for('agendamentos') }}"><i class="fas fa-calendar-check"></i> Agendamentos</a>
+      <a href="{{ url_for('medicos') }}"><i class="fas fa-user-md"></i> Médicos</a>
+      <a href="{{ url_for('relatorio') }}"><i class="fas fa-chart-line"></i> Relatórios</a>
+    </nav>
+
+    <a href="{{ url_for('login') }}" class="logout"><i class="fas fa-sign-out-alt"></i> Sair</a>
+  </aside>
+
+  <!-- CONTEÚDO -->
+  <main class="content">
+    <header>
+      <h1><i class="fas fa-tachometer-alt"></i> Painel de Controle</h1>
+    </header>
+
+    <div class="dashboard">
+      <div class="info-box">
+        <i class="fas fa-user-md"></i>
+        <div>
+          <h3>Médicos Disponíveis</h3>
+          <span id="medicosDisponiveis">0</span>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <i class="fas fa-user-injured"></i>
+        <div>
+          <h3>Pacientes Cadastrados</h3>
+          <span id="pacientesCadastrados">0</span>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <i class="fas fa-calendar-check"></i>
+        <div>
+          <h3>Agendamentos</h3>
+          <span id="agendamentosRealizados">0</span>
+        </div>
+      </div>
+
+      <div class="info-box">
+        <i class="fas fa-stethoscope"></i>
+        <div>
+          <h3>Exames Realizados</h3>
+          <span id="examesRealizados">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="chart-card">
+        <h3>Distribuição de Médicos</h3>
+        <canvas id="medicosChart"></canvas>
+      </div>
+
+      <div class="chart-card">
+        <h3>Distribuição de Agendamentos</h3>
+        <canvas id="agendamentosChart"></canvas>
+      </div>
+    </div>
+
+    <div class="recent">
+      <h2>Últimos Pacientes Cadastrados</h2>
+      <ul id="ultimosPacientes"></ul>
+    </div>
+
+  </main>
+</div>
+
+<!-- SCRIPT DO PAINEL -->
+<script>
+function atualizarPainel() {
+  // Médicos
+  const medicosData = JSON.parse(localStorage.getItem('medicosData')) || [];
+  const disponiveis = medicosData.filter(m => m.disponibilidade === 'disponivel').length;
+  const ocupados = medicosData.filter(m => m.disponibilidade === 'ocupado').length;
+  const indisponiveis = medicosData.filter(m => m.disponibilidade === 'indisponivel').length;
+
+  document.getElementById('medicosDisponiveis').textContent = disponiveis;
+
+  // Pacientes
+  const pacientes = JSON.parse(localStorage.getItem('pacientes')) || [];
+  document.getElementById('pacientesCadastrados').textContent = pacientes.length;
+
+  // Agendamentos
+  const agendamentos = JSON.parse(localStorage.getItem('agendamentos')) || [];
+  document.getElementById('agendamentosRealizados').textContent = agendamentos.length;
+
+  // Exames
+  const exames = JSON.parse(localStorage.getItem('exames')) || [];
+  document.getElementById('examesRealizados').textContent = exames.length;
+
+  // Últimos pacientes
+  const ultimosPacientes = document.getElementById('ultimosPacientes');
+  ultimosPacientes.innerHTML = '';
+  pacientes.slice(-5).reverse().forEach(p => {
+    const li = document.createElement('li');
+    li.textContent = `${p.nome} - ${p.nascimento}`;
+    ultimosPacientes.appendChild(li);
+  });
+
+  // Gráfico de Médicos
+  const medicosChartCtx = document.getElementById('medicosChart').getContext('2d');
+  new Chart(medicosChartCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Disponíveis','Ocupados','Indisponíveis'],
+      datasets: [{
+        data: [disponiveis, ocupados, indisponiveis],
+        backgroundColor: ['#2ecc71','#f1c40f','#e74c3c']
+      }]
+    },
+    options: { responsive:true, plugins:{ legend:{ position:'bottom' }}}
+  });
+
+  // Gráfico de Agendamentos
+  const agendamentosChartCtx = document.getElementById('agendamentosChart').getContext('2d');
+  const statusCount = { realizados:0, pendentes:0 };
+  agendamentos.forEach(a => a.status === 'realizado' ? statusCount.realizados++ : statusCount.pendentes++);
+  new Chart(agendamentosChartCtx, {
+    type:'doughnut',
+    data: {
+      labels:['Realizados','Pendentes'],
+      datasets:[{
+        data:[statusCount.realizados, statusCount.pendentes],
+        backgroundColor:['#3498db','#f39c12']
+      }]
+    },
+    options:{ responsive:true, plugins:{ legend:{ position:'bottom' }}}
+  });
+}
+
+// Atualiza painel a cada vez que a página carrega
+window.addEventListener('load', atualizarPainel);
+</script>
+
+</body>
+</html>

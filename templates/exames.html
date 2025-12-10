@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel - Exames</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/exames.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/7dc3015b72.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+  <div class="container">
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+      <div class="logo">
+        🏥 <span>Clínica Vida+</span>
+      </div>
+
+      <nav>
+        <a href="{{ url_for('painel') }}"><i class="fas fa-tachometer-alt"></i> Painel</a>
+        <a href="{{ url_for('pacientes') }}"><i class="fas fa-user-injured"></i> Pacientes</a>
+        <a href="{{ url_for('exames') }}" class="active"><i class="fas fa-stethoscope"></i> Exames</a>
+        <a href="{{ url_for('agendamentos') }}"><i class="fas fa-calendar-check"></i> Agendamentos</a>
+        <a href="{{ url_for('medicos') }}"><i class="fas fa-user-md"></i> Médicos</a>
+        <a href="{{ url_for('relatorio') }}"><i class="fas fa-chart-line"></i> Relatórios</a>
+      </nav>
+
+      <a href="{{ url_for('login') }}" class="logout"><i class="fas fa-sign-out-alt"></i> Sair</a>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="content">
+      <header>
+        <h1><i class="fas fa-stethoscope"></i> Cadastro de Exames</h1>
+      </header>
+
+      <div class="main-area">
+        <!-- FORMULÁRIO DE EXAME -->
+        <section class="form-container">
+          <h2>🧾 Registrar Novo Exame</h2>
+          <form id="formExame">
+            <div class="input-group">
+              <label>Nome do Paciente</label>
+              <input type="text" placeholder="Digite o nome do paciente" required>
+            </div>
+            <div class="input-group">
+              <label>CPF</label>
+              <input type="text" placeholder="000.000.000-00" required>
+            </div>
+            <div class="input-group">
+              <label>Tipo de Exame</label>
+              <select required>
+                <option value="">Selecione</option>
+                <option>Ressonância Magnética</option>
+                <option>Tomografia</option>
+                <option>Ultrassom</option>
+                <option>Raio-X</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>Data do Exame</label>
+              <input type="date" required>
+            </div>
+            <div class="input-group">
+              <label>Status</label>
+              <select required>
+                <option>Pendente</option>
+                <option>Em andamento</option>
+                <option>Finalizado</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label>Médico Responsável</label>
+              <input type="text" placeholder="Digite o nome do médico" required>
+            </div>
+            <button type="submit" class="btn-salvar">
+              <i class="fas fa-save"></i> Cadastrar Exame
+            </button>
+          </form>
+        </section>
+
+        <!-- LISTA DE EXAMES -->
+        <section class="lista-pacientes">
+          <div class="lista-header">
+            <h2>📋 Exames Cadastrados</h2>
+            <input type="text" placeholder="🔍 Buscar exame...">
+          </div>
+          <div class="cards" id="listaExames">
+            <div class="paciente-card">
+              <div class="info">
+                <h3>João Silva</h3>
+                <p>Ressonância Magnética</p>
+                <p>10/10/2025</p>
+              </div>
+              <div class="acoes">
+                <span class="status pendente">Pendente</span>
+              </div>
+            </div>
+
+            <div class="paciente-card">
+              <div class="info">
+                <h3>Maria Souza</h3>
+                <p>Raio-X</p>
+                <p>05/10/2025</p>
+              </div>
+              <div class="acoes">
+                <span class="status finalizado">Finalizado</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+</body>
+</html>

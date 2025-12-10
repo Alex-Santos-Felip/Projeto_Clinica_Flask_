@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel - Pacientes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pacientes.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/7dc3015b72.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<div class="container">
+  <aside class="sidebar">
+    <div class="logo">🏥 <span>Clínica Vida+</span></div>
+    <nav>
+      <a href="{{ url_for('painel') }}"><i class="fas fa-tachometer-alt"></i> Painel</a>
+      <a href="{{ url_for('pacientes') }}" class="active"><i class="fas fa-user-injured"></i> Pacientes</a>
+      <a href="{{ url_for('exames') }}"><i class="fas fa-stethoscope"></i> Exames</a>
+      <a href="{{ url_for('agendamentos') }}"><i class="fas fa-calendar-check"></i> Agendamentos</a>
+      <a href="{{ url_for('medicos') }}"><i class="fas fa-user-md"></i> Médicos</a>
+      <a href="{{ url_for('relatorio') }}"><i class="fas fa-chart-line"></i> Relatórios</a>
+    </nav>
+    <a href="{{ url_for('login') }}" class="logout"><i class="fas fa-sign-out-alt"></i> Sair</a>
+  </aside>
+
+  <main class="content">
+    <header>
+      <h1><i class="fas fa-user-injured"></i> Pacientes</h1>
+    </header>
+
+    <div class="main-area">
+      <div class="top-bar">
+        <input type="text" placeholder="🔍 Buscar paciente..." id="searchInput">
+        <button id="addPacienteBtn" class="btn-add"><i class="fas fa-plus"></i> Adicionar Paciente</button>
+      </div>
+
+      <div class="lista-pacientes" id="listaPacientes"></div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modalPaciente">
+  <div class="modal-content">
+    <span class="close-btn" id="closeModal">&times;</span>
+    <h2>📝 Cadastrar Paciente</h2>
+    <form id="formPaciente">
+      <div class="input-group">
+        <label>Nome Completo</label>
+        <input type="text" name="nome" placeholder="Digite o nome completo" required>
+      </div>
+      <div class="input-group">
+        <label>Data de Nascimento</label>
+        <input type="date" name="nascimento" required>
+      </div>
+      <div class="input-group">
+        <label>Sexo</label>
+        <select name="sexo" required>
+          <option value="">Selecione</option>
+          <option value="Masculino">Masculino</option>
+          <option value="Feminino">Feminino</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div class="input-group">
+        <label>CPF</label>
+        <input type="text" name="cpf" placeholder="Digite o CPF" required>
+      </div>
+      <div class="input-group">
+        <label>Telefone</label>
+        <input type="text" name="telefone" placeholder="Digite o telefone" required>
+      </div>
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Digite o email" required>
+      </div>
+      <div class="input-group">
+        <label>Endereço</label>
+        <input type="text" name="endereco" placeholder="Digite o endereço completo" required>
+      </div>
+      <div class="input-group">
+        <label>Convênio</label>
+        <input type="text" name="convenio" placeholder="Digite o convênio ou plano de saúde">
+      </div>
+      <div class="input-group">
+        <label>Histórico Médico</label>
+        <textarea name="historico" placeholder="Digite informações adicionais"></textarea>
+      </div>
+      <button type="submit" class="btn-salvar">Cadastrar Paciente</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const addPacienteBtn = document.getElementById('addPacienteBtn');
+const modal = document.getElementById('modalPaciente');
+const closeModal = document.getElementById('closeModal');
+const formPaciente = document.getElementById('formPaciente');
+const listaPacientes = document.getElementById('listaPacientes');
+const searchInput = document.getElementById('searchInput');
+
+addPacienteBtn.addEventListener('click', () => modal.style.display = 'flex');
+closeModal.addEventListener('click', () => modal.style.display = 'none');
+window.addEventListener('click', e => { if(e.target === modal) modal.style.display = 'none'; });
+
+let pacientes = JSON.parse(localStorage.getItem('pacientes')) || [];
+
+formPaciente.addEventListener('submit', function(e){
+  e.preventDefault();
+  const dados = new FormData(formPaciente);
+  const paciente = {
+    id: Date.now(),
+    nome: dados.get('nome'),
+    nascimento: dados.get('nascimento'),
+    sexo: dados.get('sexo'),
+    cpf: dados.get('cpf'),
+    telefone: dados.get('telefone'),
+    email: dados.get('email'),
+    endereco: dados.get('endereco'),
+    convenio: dados.get('convenio'),
+    historico: dados.get('historico')
+  };
+  pacientes.push(paciente);
+  localStorage.setItem('pacientes', JSON.stringify(pacientes));
+  renderPacientes();
+  modal.style.display = 'none';
+  formPaciente.reset();
+});
+
+function renderPacientes() {
+  listaPacientes.innerHTML = '';
+  const filtro = searchInput.value.toLowerCase();
+  pacientes
+    .filter(p => p.nome.toLowerCase().includes(filtro))
+    .forEach(p => {
+      const card = document.createElement('div');
+      card.classList.add('paciente-card');
+      card.innerHTML = `
+        <div class="paciente-info">
+          <div class="avatar">${p.nome.charAt(0)}</div>
+          <div>
+            <h3>${p.nome}</h3>
+            <p>${p.sexo} - ${p.nascimento}</p>
+            <p>${p.convenio ? p.convenio : 'Sem convênio'}</p>
+          </div>
+        </div>
+        <div class="acoes">
+          <button class="btn-editar" onclick="editarPaciente(${p.id})">Editar</button>
+          <button class="btn-deletar" onclick="deletarPaciente(${p.id})">Excluir</button>
+        </div>
+      `;
+      listaPacientes.appendChild(card);
+    });
+}
+
+function deletarPaciente(id) {
+  pacientes = pacientes.filter(p => p.id !== id);
+  localStorage.setItem('pacientes', JSON.stringify(pacientes));
+  renderPacientes();
+}
+
+function editarPaciente(id) {
+  const paciente = pacientes.find(p => p.id === id);
+  if(!paciente) return;
+
+  modal.style.display = 'flex';
+  formPaciente.nome.value = paciente.nome;
+  formPaciente.nascimento.value = paciente.nascimento;
+  formPaciente.sexo.value = paciente.sexo;
+  formPaciente.cpf.value = paciente.cpf;
+  formPaciente.telefone.value = paciente.telefone;
+  formPaciente.email.value = paciente.email;
+  formPaciente.endereco.value = paciente.endereco;
+  formPaciente.convenio.value = paciente.convenio;
+  formPaciente.historico.value = paciente.historico;
+
+  deletarPaciente(id);
+}
+
+searchInput.addEventListener('input', renderPacientes);
+
+renderPacientes();
+</script>
+
+</body>
+</html>

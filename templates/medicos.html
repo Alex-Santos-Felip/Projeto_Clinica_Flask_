@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Médicos - Clínica Vida+</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/medicos.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://kit.fontawesome.com/7dc3015b72.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+<div class="container">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">🏥 <span>Clínica Vida+</span></div>
+    <nav>
+      <a href="{{ url_for('painel') }}"><i class="fas fa-tachometer-alt"></i> Painel</a>
+      <a href="{{ url_for('pacientes') }}"><i class="fas fa-user-injured"></i> Pacientes</a>
+      <a href="{{ url_for('exames') }}"><i class="fas fa-stethoscope"></i> Exames</a>
+      <a href="{{ url_for('agendamentos') }}"><i class="fas fa-calendar-check"></i> Agendamentos</a>
+      <a href="{{ url_for('medicos') }}" class="active"><i class="fas fa-user-md"></i> Médicos</a>
+      <a href="{{ url_for('relatorio') }}"><i class="fas fa-chart-line"></i> Relatórios</a>
+    </nav>
+    <a href="{{ url_for('login') }}" class="logout"><i class="fas fa-sign-out-alt"></i> Sair</a>
+  </aside>
+
+  <!-- CONTEÚDO -->
+  <main class="content">
+    <header>
+      <h1><i class="fas fa-user-md"></i> Médicos</h1>
+    </header>
+
+    <div class="top-bar">
+      <button class="btn-add" onclick="abrirCadastro()"><i class="fas fa-user-plus"></i> Novo Médico</button>
+    </div>
+
+    <div class="filtros">
+      <input type="text" id="searchInput" placeholder="🔍 Buscar médico...">
+      <select id="filtroEspecialidade">
+        <option value="">Todas as especialidades</option>
+        <option value="Cardiologista">Cardiologista</option>
+        <option value="Neurologista">Neurologista</option>
+        <option value="Pediatra">Pediatra</option>
+        <option value="Ortopedista">Ortopedista</option>
+        <option value="Dermatologista">Dermatologista</option>
+        <option value="Ginecologista">Ginecologista</option>
+        <option value="Oftalmologista">Oftalmologista</option>
+        <option value="Endocrinologista">Endocrinologista</option>
+        <option value="Psiquiatra">Psiquiatra</option>
+        <option value="Nutricionista">Nutricionista</option>
+      </select>
+      <select id="filtroDisponibilidade">
+        <option value="">Todas as disponibilidades</option>
+        <option value="disponivel">Disponível</option>
+        <option value="ocupado">Ocupado</option>
+        <option value="indisponivel">Indisponível</option>
+      </select>
+    </div>
+
+    <div class="cards" id="listaMedicos"></div>
+
+    <!-- MODAL DETALHES -->
+    <div class="modal" id="modalMedico">
+      <div class="modal-content">
+        <span class="close-btn" onclick="fecharModal()">&times;</span>
+        <div class="modal-info">
+          <img src="" alt="" class="modal-avatar">
+          <h2 class="modal-nome"></h2>
+          <p class="modal-especialidade"></p>
+          <p class="modal-horario"></p>
+          <p class="modal-disponibilidade"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL CADASTRO -->
+    <div class="modal" id="modalCadastro">
+      <div class="modal-content">
+        <span class="close-btn" onclick="fecharCadastro()">&times;</span>
+        <h2>Cadastro de Novo Médico</h2>
+        <div class="input-group">
+          <label>Nome</label>
+          <input type="text" id="novoNome">
+        </div>
+        <div class="input-group">
+          <label>Especialidade</label>
+          <select id="novaEspecialidade">
+            <option value="Cardiologista">Cardiologista</option>
+            <option value="Neurologista">Neurologista</option>
+            <option value="Pediatra">Pediatra</option>
+            <option value="Ortopedista">Ortopedista</option>
+            <option value="Dermatologista">Dermatologista</option>
+            <option value="Ginecologista">Ginecologista</option>
+            <option value="Oftalmologista">Oftalmologista</option>
+            <option value="Endocrinologista">Endocrinologista</option>
+            <option value="Psiquiatra">Psiquiatra</option>
+            <option value="Nutricionista">Nutricionista</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Horário</label>
+          <input type="text" id="novoHorario" placeholder="08:00 - 17:00">
+        </div>
+        <div class="input-group">
+          <label>Disponibilidade</label>
+          <select id="novaDisponibilidade">
+            <option value="disponivel">Disponível</option>
+            <option value="ocupado">Ocupado</option>
+            <option value="indisponivel">Indisponível</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label>Avatar (URL da imagem)</label>
+          <input type="text" id="novoAvatar" placeholder="avatar1.jpg">
+        </div>
+
+        <button class="btn-salvar" onclick="adicionarMedico()">Cadastrar Médico</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+function abrirCadastro() {
+  document.getElementById('modalCadastro').style.display = 'flex';
+}
+
+function fecharCadastro() {
+  document.getElementById('modalCadastro').style.display = 'none';
+}
+
+function adicionarMedico() {
+  const nome = document.getElementById('novoNome').value;
+  const especialidade = document.getElementById('novaEspecialidade').value;
+  const horario = document.getElementById('novoHorario').value;
+  const disponibilidade = document.getElementById('novaDisponibilidade').value;
+  const avatar = document.getElementById('novoAvatar').value || 'https://via.placeholder.com/60';
+
+  if (!nome || !especialidade || !horario || !disponibilidade) {
+    alert('Preencha todos os campos!');
+    return;
+  }
+
+  const medicosData = JSON.parse(localStorage.getItem('medicosData')) || [];
+  medicosData.push({ nome, especialidade, horario, disponibilidade, avatar });
+  localStorage.setItem('medicosData', JSON.stringify(medicosData));
+
+  // Atualizar lista e painel
+  mostrarMedicos();
+  atualizarPainelDisponivel();
+
+  fecharCadastro();
+}
+
+function mostrarMedicos() {
+  const lista = document.getElementById('listaMedicos');
+  lista.innerHTML = '';
+  const medicosData = JSON.parse(localStorage.getItem('medicosData')) || [];
+
+  medicosData.forEach((m, index) => {
+    const card = document.createElement('div');
+    card.className = 'medico-card show';
+    card.dataset.disponibilidade = m.disponibilidade;
+
+    card.innerHTML = `
+      <div class="lado-esquerdo">
+        <img src="${m.avatar}" alt="${m.nome}" class="avatar">
+        <div class="info">
+          <h3>${m.nome}</h3>
+          <span class="badge">${m.especialidade}</span>
+        </div>
+      </div>
+      <div class="acoes">
+        <span class="status-indicador ${m.disponibilidade}"></span>
+        <button class="btn-detalhes" onclick="abrirModal(${index})"><i class="fas fa-eye"></i> Detalhes</button>
+      </div>
+    `;
+    lista.appendChild(card);
+  });
+}
+
+// Modal detalhes
+function abrirModal(index) {
+  const medicosData = JSON.parse(localStorage.getItem('medicosData')) || [];
+  const medico = medicosData[index];
+  const modal = document.getElementById('modalMedico');
+
+  modal.querySelector('.modal-avatar').src = medico.avatar;
+  modal.querySelector('.modal-nome').textContent = medico.nome;
+  modal.querySelector('.modal-especialidade').textContent = 'Especialidade: ' + medico.especialidade;
+  modal.querySelector('.modal-horario').textContent = 'Horário: ' + medico.horario;
+  modal.querySelector('.modal-disponibilidade').textContent = 'Disponibilidade: ' + medico.disponibilidade;
+
+  modal.style.display = 'flex';
+}
+
+function fecharModal() {
+  document.getElementById('modalMedico').style.display = 'none';
+}
+
+// Atualizar contagem de médicos disponíveis no painel
+function atualizarPainelDisponivel() {
+  const medicosData = JSON.parse(localStorage.getItem('medicosData')) || [];
+  const disponiveis = medicosData.filter(m => m.disponibilidade === 'disponivel').length;
+  localStorage.setItem('medicosDisponiveis', disponiveis);
+}
+
+window.addEventListener('load', () => {
+  mostrarMedicos();
+  atualizarPainelDisponivel();
+});
+</script>
+
+</body>
+</html>

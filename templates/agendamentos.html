@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel - Agendamentos</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/agendamentos.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/7dc3015b72.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<div class="container">
+  <!-- MENU LATERAL -->
+  <aside class="sidebar">
+    <div class="logo">🏥 <span>Clínica Vida+</span></div>
+
+    <nav>
+      <a href="{{ url_for('painel') }}"><i class="fas fa-tachometer-alt"></i> Painel</a>
+      <a href="{{ url_for('pacientes') }}"><i class="fas fa-user-injured"></i> Pacientes</a>
+      <a href="{{ url_for('exames') }}"><i class="fas fa-stethoscope"></i> Exames</a>
+      <a href="{{ url_for('agendamentos') }}" class="active"><i class="fas fa-calendar-check"></i> Agendamentos</a>
+      <a href="{{ url_for('medicos') }}"><i class="fas fa-user-md"></i> Médicos</a>
+      <a href="{{ url_for('relatorio') }}"><i class="fas fa-chart-line"></i> Relatórios</a>
+    </nav>
+
+    <a href="{{ url_for('login') }}" class="logout"><i class="fas fa-sign-out-alt"></i> Sair</a>
+  </aside>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="content">
+    <header>
+      <h1><i class="fas fa-calendar-check"></i> Agendamentos</h1>
+    </header>
+
+    <div class="main-area">
+      <div class="top-bar">
+        <button id="addAgendamentoBtn" class="btn-add">
+          <i class="fas fa-plus"></i> Novo Agendamento
+        </button>
+      </div>
+
+      <div class="lista-agendamentos" id="listaAgendamentos">
+        <!-- Agendamentos serão carregados aqui -->
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL DE AGENDAMENTO -->
+<div class="modal" id="modalAgendamento">
+  <div class="modal-content">
+    <span class="close-btn" id="closeModal">&times;</span>
+    <h2>🗓️ Agendar Paciente</h2>
+
+    <form id="formAgendamento">
+      <div class="input-group">
+        <label>Paciente</label>
+        <select id="pacienteSelect" required></select>
+      </div>
+
+      <div class="input-group">
+        <label>Especialidade</label>
+        <select id="especialidadeSelect" required>
+          <option value="">Selecione</option>
+          <option value="Clínico Geral">Clínico Geral</option>
+          <option value="Cardiologista">Cardiologista</option>
+          <option value="Dermatologista">Dermatologista</option>
+          <option value="Ortopedista">Ortopedista</option>
+          <option value="Neurologista">Neurologista</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label>Médico</label>
+        <select id="medicoSelect" required>
+          <option value="">Selecione</option>
+          <option value="Dr. Silva">Dr. Silva</option>
+          <option value="Dra. Souza">Dra. Souza</option>
+          <option value="Dr. Oliveira">Dr. Oliveira</option>
+          <option value="Dra. Lima">Dra. Lima</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label>Tipo de Exame</label>
+        <select id="tipoExame" required>
+          <option value="">Selecione</option>
+          <option value="Hemograma">Hemograma</option>
+          <option value="Urina">Exame de Urina</option>
+          <option value="Raio X">Raio X</option>
+          <option value="Tomografia">Tomografia</option>
+          <option value="Ultrassonografia">Ultrassonografia</option>
+        </select>
+      </div>
+
+      <div class="input-group">
+        <label>Data</label>
+        <input type="date" id="dataAgendamento" required>
+      </div>
+
+      <div class="input-group">
+        <label>Hora</label>
+        <input type="time" id="horaAgendamento" required>
+      </div>
+
+      <button type="submit" class="btn-salvar">Agendar</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const addAgendamentoBtn = document.getElementById('addAgendamentoBtn');
+const modal = document.getElementById('modalAgendamento');
+const closeModal = document.getElementById('closeModal');
+const formAgendamento = document.getElementById('formAgendamento');
+const listaAgendamentos = document.getElementById('listaAgendamentos');
+const pacienteSelect = document.getElementById('pacienteSelect');
+
+addAgendamentoBtn.addEventListener('click', () => modal.style.display = 'flex');
+closeModal.addEventListener('click', () => modal.style.display = 'none');
+window.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });
+
+let pacientes = JSON.parse(localStorage.getItem('pacientes')) || [];
+let agendamentos = JSON.parse(localStorage.getItem('agendamentos')) || [];
+
+function carregarPacientes() {
+  pacienteSelect.innerHTML = '<option value="">Selecione</option>';
+  pacientes.forEach(p => {
+    const option = document.createElement('option');
+    option.value = p.id;
+    option.textContent = p.nome;
+    pacienteSelect.appendChild(option);
+  });
+}
+
+formAgendamento.addEventListener('submit', e => {
+  e.preventDefault();
+
+  const agendamento = {
+    id: Date.now(),
+    pacienteId: pacienteSelect.value,
+    especialidade: document.getElementById('especialidadeSelect').value,
+    medico: document.getElementById('medicoSelect').value,
+    tipoExame: document.getElementById('tipoExame').value,
+    data: document.getElementById('dataAgendamento').value,
+    hora: document.getElementById('horaAgendamento').value
+  };
+
+  agendamentos.push(agendamento);
+  localStorage.setItem('agendamentos', JSON.stringify(agendamentos));
+
+  renderAgendamentos();
+  modal.style.display = 'none';
+  formAgendamento.reset();
+});
+
+function renderAgendamentos() {
+  listaAgendamentos.innerHTML = '';
+
+  agendamentos.forEach(a => {
+    const paciente = pacientes.find(p => p.id == a.pacienteId);
+
+    const card = document.createElement('div');
+    card.classList.add('agendamento-card');
+    card.innerHTML = `
+      <div class="info">
+        <h3>${paciente ? paciente.nome : 'Paciente removido'}</h3>
+        <p><strong>Especialidade:</strong> ${a.especialidade}</p>
+        <p><strong>Médico:</strong> ${a.medico}</p>
+        <p><strong>Exame:</strong> ${a.tipoExame}</p>
+        <p><strong>Data:</strong> ${a.data} | <strong>Hora:</strong> ${a.hora}</p>
+      </div>
+
+      <div class="acoes">
+        <button class="btn-deletar" onclick="deletarAgendamento(${a.id})">Excluir</button>
+      </div>
+    `;
+
+    listaAgendamentos.appendChild(card);
+  });
+}
+
+function deletarAgendamento(id) {
+  agendamentos = agendamentos.filter(a => a.id !== id);
+  localStorage.setItem('agendamentos', JSON.stringify(agendamentos));
+  renderAgendamentos();
+}
+
+carregarPacientes();
+renderAgendamentos();
+</script>
+
+</body>
+</html>

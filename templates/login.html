@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+
+  <div class="login-container">
+    <div class="form-container">
+
+      <!-- Logo da clínica -->
+      <div class="logo">
+        🏥 <span>Clínica Vida+</span>
+      </div>
+
+      <h3>Login</h3>
+
+      <!-- Mensagem de erro -->
+      <div id="error-msg" class="error-msg" style="display:none;">
+        Usuário ou senha incorretos
+      </div>
+
+      <form method="POST" action="{{ url_for('fazer_login') }}">
+        <div class="input-wrapper">
+          <i class="fas fa-user"></i>
+          <input type="text" name="usuario" placeholder="Usuário" required>
+        </div>
+        <div class="input-wrapper">
+          <i class="fas fa-lock"></i>
+          <input type="password" name="senha" placeholder="Senha" required>
+        </div>
+        <button type="submit" class="btn-login">Entrar</button>
+      </form>
+
+      <!-- Link esqueci a senha -->
+      <a href="#" class="forgot-password">Esqueci a senha</a>
+
+    </div>
+  </div>
+
+</body>
+</html>

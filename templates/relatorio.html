@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatórios - Clínica Vida+</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/relatorio.css') }}">
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://kit.fontawesome.com/7dc3015b72.js" crossorigin="anonymous"></script>
+
+  <!-- PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">🏥 <span>Clínica Vida+</span></div>
+
+    <nav>
+      <a href="{{ url_for('painel') }}"><i class="fas fa-tachometer-alt"></i> Painel</a>
+      <a href="{{ url_for('pacientes') }}"><i class="fas fa-user-injured"></i> Pacientes</a>
+      <a href="{{ url_for('exames') }}"><i class="fas fa-stethoscope"></i> Exames</a>
+      <a href="{{ url_for('agendamentos') }}"><i class="fas fa-calendar-check"></i> Agendamentos</a>
+      <a href="{{ url_for('medicos') }}"><i class="fas fa-user-md"></i> Médicos</a>
+      <a class="active" href="{{ url_for('relatorio') }}"><i class="fas fa-file-alt"></i> Relatórios</a>
+    </nav>
+
+    <a href="{{ url_for('login') }}" class="logout">
+      <i class="fas fa-sign-out-alt"></i> Sair
+    </a>
+  </aside>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="content">
+    <header>
+      <h1><i class="fas fa-file-alt"></i> Relatórios</h1>
+    </header>
+
+    <div class="main-area">
+      <div class="lista-pacientes">
+        <div class="lista-header">
+          <h2>📋 Exames realizados</h2>
+          <input type="text" placeholder="🔍 Buscar paciente..." id="searchInput">
+        </div>
+
+        <div class="cards" id="listaPacientes">
+
+          <div class="paciente-card"
+            onclick="abrirModal('João Silva','Masculino',32,'Hemograma','Dr. Ana','05/12/2025','hemograma')">
+            <div class="info">
+              <h3>João Silva</h3>
+              <p>05/12/2025 <span class="badge hemograma">Hemograma</span></p>
+            </div>
+          </div>
+
+          <div class="paciente-card"
+            onclick="abrirModal('Maria Souza','Feminino',28,'Urina','Dr. Carlos','04/12/2025','urina')">
+            <div class="info">
+              <h3>Maria Souza</h3>
+              <p>04/12/2025 <span class="badge urina">Urina</span></p>
+            </div>
+          </div>
+
+          <div class="paciente-card"
+            onclick="abrirModal('Pedro Santos','Masculino',40,'Raio-X','Dr. Ana','03/12/2025','raiox')">
+            <div class="info">
+              <h3>Pedro Santos</h3>
+              <p>03/12/2025 <span class="badge raiox">Raio-X</span></p>
+            </div>
+          </div>
+
+          <div class="paciente-card"
+            onclick="abrirModal('Laura Lima','Feminino',35,'Tomografia','Dr. Carlos','02/12/2025','tomografia')">
+            <div class="info">
+              <h3>Laura Lima</h3>
+              <p>02/12/2025 <span class="badge tomografia">Tomografia</span></p>
+            </div>
+          </div>
+
+          <div class="paciente-card"
+            onclick="abrirModal('Carlos Pereira','Masculino',50,'Hemograma','Dr. Ana','01/12/2025','hemograma')">
+            <div class="info">
+              <h3>Carlos Pereira</h3>
+              <p>01/12/2025 <span class="badge hemograma">Hemograma</span></p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modalExame">
+  <div class="modal-content">
+    <span class="close-btn" id="closeModal">&times;</span>
+    <h2>📄 Detalhes do Exame</h2>
+
+    <p><strong>Paciente:</strong> <span id="modalPaciente"></span></p>
+    <p><strong>Sexo:</strong> <span id="modalSexo"></span></p>
+    <p><strong>Idade:</strong> <span id="modalIdade"></span></p>
+    <p><strong>Exame:</strong> <span id="modalTipoExame"></span></p>
+    <p><strong>Médico:</strong> <span id="modalMedico"></span></p>
+    <p><strong>Data:</strong> <span id="modalData"></span></p>
+
+    <table id="tabelaResultados"></table>
+
+    <p id="observacoes"><strong>Observações:</strong> -</p>
+
+    <button id="btnPdf" class="btn-pdf">📄 Gerar PDF</button>
+  </div>
+</div>
+
+<script>
+const modal = document.getElementById('modalExame');
+const closeModal = document.getElementById('closeModal');
+
+const resultadosExames = {
+  hemograma:[
+    { exame:'Hemácias', resultado:'4.8', unidade:'milhões/µL', referencia:'4.2-5.4' },
+    { exame:'Hemoglobina', resultado:'14.2', unidade:'g/dL', referencia:'12-16' },
+    { exame:'Hematócrito', resultado:'42', unidade:'%', referencia:'37-47' },
+    { exame:'Leucócitos', resultado:'7200', unidade:'/µL', referencia:'4000-11000' },
+    { exame:'Plaquetas', resultado:'250000', unidade:'/µL', referencia:'150000-400000' }
+  ],
+  urina:[
+    { exame:'pH', resultado:'6', unidade:'', referencia:'4.5-8' },
+    { exame:'Proteínas', resultado:'Negativo', unidade:'', referencia:'Negativo' },
+    { exame:'Glicose', resultado:'Negativo', unidade:'', referencia:'Negativo' }
+  ],
+  raiox:[
+    { exame:'Radiografia Torácica', resultado:'Normal', unidade:'', referencia:'Normal' }
+  ],
+  tomografia:[
+    { exame:'Tomografia Abdômen', resultado:'Sem alterações', unidade:'', referencia:'Normal' }
+  ]
+};
+
+function abrirModal(paciente, sexo, idade, exame, medico, data, tipo){
+  document.getElementById('modalPaciente').innerText = paciente;
+  document.getElementById('modalSexo').innerText = sexo;
+  document.getElementById('modalIdade').innerText = idade;
+  document.getElementById('modalTipoExame').innerText = exame;
+  document.getElementById('modalMedico').innerText = medico;
+  document.getElementById('modalData').innerText = data;
+
+  const tabela = document.getElementById('tabelaResultados');
+  tabela.innerHTML = '<thead><tr><th>Exame</th><th>Resultado</th><th>Unidade</th><th>Referência</th></tr></thead><tbody>' +
+    resultadosExames[tipo].map(r=>`
+      <tr>
+        <td>${r.exame}</td>
+        <td>${r.resultado}</td>
+        <td>${r.unidade}</td>
+        <td>${r.referencia}</td>
+      </tr>
+    `).join('') +
+  '</tbody>';
+
+  document.getElementById('observacoes').innerText =
+    'Observações: Todos os valores dentro do parâmetro esperado.';
+
+  modal.style.display = 'flex';
+}
+
+closeModal.onclick = () => modal.style.display = 'none';
+window.onclick = e => { if(e.target === modal) modal.style.display = 'none'; };
+
+document.getElementById('btnPdf').addEventListener('click', function() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  doc.setFontSize(18);
+  doc.text("Clínica Vida+", 105, 15, null, null, "center");
+
+  doc.setFontSize(14);
+  doc.text("Paciente: " + document.getElementById('modalPaciente').innerText, 20, 30);
+  doc.text("Sexo: " + document.getElementById('modalSexo').innerText, 20, 38);
+  doc.text("Idade: " + document.getElementById('modalIdade').innerText, 20, 46);
+  doc.text("Exame: " + document.getElementById('modalTipoExame').innerText, 20, 54);
+  doc.text("Médico: " + document.getElementById('modalMedico').innerText, 20, 62);
+  doc.text("Data: " + document.getElementById('modalData').innerText, 20, 70);
+
+  const tabela = document.getElementById('tabelaResultados');
+  const rows = [];
+
+  for(let i=0; i<tabela.rows.length; i++){
+    const row = [];
+    for(let j=0; j<tabela.rows[i].cells.length; j++){
+      row.push(tabela.rows[i].cells[j].innerText);
+    }
+    rows.push(row);
+  }
+
+  doc.autoTable({
+    startY: 80,
+    head: [rows[0]],
+    body: rows.slice(1),
+    theme: 'grid',
+    styles: { fontSize: 10 }
+  });
+
+  doc.text(
+    document.getElementById('observacoes').innerText,
+    20,
+    doc.lastAutoTable.finalY + 10
+  );
+
+  doc.save(document.getElementById('modalPaciente').innerText + "_Exame.pdf");
+});
+</script>
+
+</body>
+</html>
